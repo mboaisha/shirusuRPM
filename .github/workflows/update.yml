@@ -1,0 +1,22 @@
+name: Update shirusu
+on:
+  schedule:
+    - cron: "0 5 * * *"   # daily at 05:00 UTC
+  workflow_dispatch:        # adds a "Run workflow" button
+
+permissions:
+  contents: write           # lets the job push to this repo
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./update.sh
+      - name: Commit and push if the spec changed
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update shirusu to latest upstream commit"
+          git push
